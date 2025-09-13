@@ -1,0 +1,151 @@
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Spring Boot Configuration
+spring:
+  # Application Info
+  application:
+    name: flight-reservation-api
+
+  # Database Configuration (H2 In-Memory Database)
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+
+  # JPA/Hibernate Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update  # Options: create, create-drop, update, validate, none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: false  # Set to true for debugging SQL queries
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        generate_statistics: false
+    open-in-view: false  # Disable to avoid lazy loading issues
+
+  # H2 Console Configuration (for database viewing)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false  # Set to true if accessing from different machines
+        trace: false
+
+  # Jackson JSON Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Kolkata
+
+  # Web Configuration
+  mvc:
+    favicon:
+      enabled: false  # Disable favicon to avoid 404 errors
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+  # Validation Configuration
+  validation:
+    enabled: true
+
+  # SQL Initialization (Optional - for sample data)
+  sql:
+    init:
+      mode: never  # Options: always, embedded, never
+      # data-locations: classpath:data.sql
+      # schema-locations: classpath:schema.sql
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.api.flight: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/flight-api.log
+    max-size: 10MB
+    max-history: 30
+
+# Management/Actuator Configuration (Optional - for monitoring)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+# Application Custom Properties
+app:
+  name: Flight Reservation API
+  version: 1.0.0
+  description: A comprehensive flight reservation system
+  contact:
+    name: Development Team
+    email: dev@flightapi.com
+
+# CORS Configuration (if needed for frontend)
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:4200
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - OPTIONS
+  allowed-headers:
+    - "*"
+  allow-credentials: true
+
+# Custom Application Settings
+flight:
+  reservation:
+    max-seats-per-flight: 500
+    booking:
+      advance-days: 365
+      cancellation-hours: 24
+    seat:
+      pattern: "^[1-9][0-9]*[A-F]$"
+    notification:
+      enabled: true
+      email:
+        enabled: false  # Set to true when email service is configured
+      sms:
+        enabled: false  # Set to true when SMS service is configured
